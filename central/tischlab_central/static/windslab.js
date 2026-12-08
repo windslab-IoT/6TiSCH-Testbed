@@ -304,7 +304,7 @@
   // ------------------------------------------------------------ TOPOLOGY page
   W.topology = async (main) => {
     await C.loadNodes();
-    main.innerHTML = `<div class="page-head"><h1>Topology</h1><span class="wl-live" id="wl-live">live · 1 s</span><span class="grow"></span><button data-wl="clear-firmware">Clear Firmware</button><button data-wl="reset-topo">New topology</button></div>
+    main.innerHTML = `<div class="page-head"><h1>Topology</h1><span class="wl-live" id="wl-live">live · 1 s</span><span class="grow"></span><button data-wl="reset-topo">New topology</button></div>
       <div class="wl-kpis" id="wl-kpis"></div>
       <div class="wl-topo"><div class="wl-canvas" id="wl-canvas"></div><div class="wl-card" style="overflow:auto"><h2>Per-node metrics</h2><div class="sub">Calculated automatically from node logs. PDR = packets received at the Border Router ÷ packets sent (sequence numbers). RDC = radio on-time ÷ total time. *Delay = time above that node\'s fastest packet; sender and root clocks differ, so it shows delay variation.</div><div id="wl-tbl"></div><h2 style="margin-top:14px">Network events</h2><div class="wl-feed" id="wl-ev" style="max-height:140px"></div></div></div>`;
     paintTopo(true);
