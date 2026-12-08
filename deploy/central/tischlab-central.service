@@ -1,0 +1,25 @@
+[Unit]
+Description=TiSCHLab central node (web UI, REST API, scheduler, gateway hub)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tischlab
+Group=tischlab
+Environment=PYTHONPATH=/opt/tischlab/central
+Environment=TISCHLAB_CONFIG=/etc/tischlab/central.ini
+ExecStart=/opt/tischlab/venv/bin/python -m tischlab_central serve
+Restart=always
+RestartSec=3
+# Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/tischlab
+CapabilityBoundingSet=
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

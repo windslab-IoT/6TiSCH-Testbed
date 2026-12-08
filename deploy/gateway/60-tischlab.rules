@@ -1,0 +1,10 @@
+# TiSCHLab gateway udev rules
+# TI XDS110 debug probes on LaunchPads (OpenOCD's own 60-openocd.rules covers this too)
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0451", ATTRS{idProduct}=="bef3", MODE="0660", GROUP="plugdev", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0451", ATTRS{idProduct}=="bef4", MODE="0660", GROUP="plugdev", TAG+="uaccess"
+# Stable names: /dev/tischlab/xds-<serial> -> application UART (interface 00) of each probe
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0451", ENV{ID_USB_INTERFACE_NUM}=="00", SYMLINK+="tischlab/xds-$attr{serial}"
+# Per-port power switching with uhubctl as group plugdev (from the uhubctl README):
+# hub device nodes for libusb, and the kernel "disable" files used on Linux >= 6.0
+SUBSYSTEM=="usb", DRIVER=="hub|usb", MODE="0664", GROUP="plugdev"
+SUBSYSTEM=="usb", DRIVER=="hub|usb", RUN+="/bin/sh -c \"chown -f root:plugdev $sys$devpath/*port*/disable || true\"", RUN+="/bin/sh -c \"chmod -f 664 $sys$devpath/*port*/disable || true\""

@@ -1,0 +1,4 @@
+# TiSCHLab central node (tested with the versions in brackets, Python 3.10-3.13)
+fastapi>=0.110,<1.0          # [0.165.0]
+uvicorn[standard]>=0.29      # [0.54.0]
+python-multipart>=0.0.9      # [0.0.34]

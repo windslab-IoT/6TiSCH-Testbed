@@ -1,0 +1,25 @@
+# /etc/tischlab/central.ini - TiSCHLab central node
+[server]
+host = 0.0.0.0
+port = 8443
+# TLS for the web UI, REST API and gateway WebSockets (install_central.sh creates these)
+tls_cert = /etc/tischlab/tls/central.crt
+tls_key = /etc/tischlab/tls/central.key
+data_dir = /var/lib/tischlab
+
+[policy]
+# Longest reservation a researcher may book (administrators are not limited)
+max_reservation_hours = 72
+# What happens to nodes when a reservation ends: none | erase | power_off
+# (erase = mass-erase the flash so stale firmware stops transmitting; validate
+#  on your hardware first, see the guide's hardware acceptance tests)
+release_action = none
+max_firmware_mb = 32
+
+[security]
+session_hours = 12
+
+[timeouts]
+# seconds per node action; flashing 352 KB over JTAG takes well under a minute
+flash = 240
+power_on = 60

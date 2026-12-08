@@ -1,0 +1,3 @@
+# TiSCHLab gateway agent (tested with the versions in brackets, Python 3.10-3.13)
+aiohttp>=3.9                 # [3.14.5]
+pyserial>=3.5                # [3.5]

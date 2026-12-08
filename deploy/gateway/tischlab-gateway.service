@@ -1,0 +1,20 @@
+[Unit]
+Description=TiSCHLab gateway agent (XDS110 probes, OpenOCD, uhubctl, serial capture)
+After=network-online.target chrony.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tischlab
+Group=tischlab
+SupplementaryGroups=dialout plugdev
+Environment=PYTHONPATH=/opt/tischlab/gateway
+ExecStart=/opt/tischlab/venv/bin/python -m tischlab_gateway /etc/tischlab/gateway.ini
+Restart=always
+RestartSec=3
+NoNewPrivileges=no
+PrivateTmp=yes
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

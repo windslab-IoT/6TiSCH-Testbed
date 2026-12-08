@@ -1,0 +1,26 @@
+# /etc/tischlab/gateway.ini - one per Raspberry Pi (install_gateway.sh writes it)
+[gateway]
+id = gw01
+central_url = https://10.42.0.1:8443
+token = tlg_REPLACE_WITH_TOKEN_FROM_THE_CENTRAL_NODE
+# CA certificate of the central node (self-signed certificate created by install_central.sh)
+ca_file = /etc/tischlab/central.crt
+tls_verify = true
+cache_dir = /var/cache/tischlab
+log_dir = /var/log/tischlab/serial
+# OpenOCD processes allowed at the same time (5 = all LaunchPads of this gateway)
+max_parallel_ops = 5
+
+[hardware]
+openocd = /usr/bin/openocd
+# adapter_speed = 5500          ; kHz, default from the board configuration
+# vectreset = OpenOCD "reset run" (core reset, as in OpenOCD's TI target files)
+# sysreset  = full chip reset via RESETCTL.SYSRESET (validate on hardware first)
+reset_method = vectreset
+uhubctl = /usr/sbin/uhubctl
+# true: run uhubctl through "sudo -n" (needs /etc/sudoers.d/tischlab); false: udev rule grants access
+uhubctl_sudo = false
+# some hubs need several power-off requests (uhubctl -r)
+uhubctl_repeat = 1
+baudrate = 115200
+scan_interval = 1.0

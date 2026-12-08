@@ -1,0 +1,12 @@
+{
+  "application": "tb-6tisch-collect",
+  "role": "node",
+  "board": "cc26x2r1-launchpad",
+  "contiki_target": "TARGET=simplelink BOARD=launchpad/cc26x2r1",
+  "make_args": "TB_ROOT=0 ",
+  "contiki_ng_version": "release/v5.2",
+  "app_version": "unversioned",
+  "toolchain": "arm-none-eabi-gcc (xPack GNU Arm Embedded GCC x86_64) 10.3.1 20210824 (release)",
+  "sha256": "06e432303c840e881db00350404bcecb6199061efa743a75cf11db0603d85f15",
+  "built_at": "2026-11-25T08:21:34Z"
+}
