@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: tischlab-central
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && pip install -r central/requirements.txt
+    startCommand: cd central && python -m tischlab_central serve
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: PORT
+        value: "8080"
