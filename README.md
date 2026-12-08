@@ -1,5 +1,7 @@
 # WiNDS LAB
 
+Website : <https://tischlab-central.onrender.com/deploy>
+
 TiSCHLab turns a lab bench of TI LaunchPads into a remotely operated 6TiSCH testbed, following the
 architecture of [FIT IoT-LAB](https://www.iot-lab.info/): one Ubuntu PC is the central node, eight
 Raspberry Pi 5 boards are gateways, and each gateway drives five CC2650 or CC2652 LaunchPads through a
@@ -74,43 +76,3 @@ The guide has the full procedure. In short:
 
 Extra equipment: eight powered USB hubs with per-port power switching, one 5-port gigabit switch and one
 USB gigabit Ethernet adapter (guide, Hardware design).
-
-## Run an experiment from the command line
-
-```bash
-python3 cli/tbctl.py config --url https://<host name>:8443 --token tla_... --ca-file central.crt
-python3 cli/tbctl.py firmware upload firmware/prebuilt/tb-collect-node-cc2650.elf \
-        --name tb-collect-node-cc2650 --meta firmware/prebuilt/tb-collect-node-cc2650.json
-python3 cli/tbctl.py firmware list            # note the image IDs
-# edit the firmware IDs (and start time) in examples/failure-recovery.json, then:
-python3 cli/tbctl.py submit examples/failure-recovery.json --wait --download
-python3 analysis/analyze.py experiment-00001.zip --slot-ms 10.0098
-```
-
-API tokens are created in the web UI under Account. The REST API is documented interactively at
-`https://<host name>:8443/api/docs`. In the web UI the finished run looks like this, with its data bundle
-one click away:
-
-![Finished experiment: run details, serial lines per node, and the timeline with planned and executed times of each step](docs/img/experiment.png)
-
-## What is verified, and what needs the hardware
-
-Verified in software:
-
-- the central server, web UI, scheduler, data bundles, analysis tool and CLI, through the test suite;
-- the gateway agent, against emulated hardware with the command syntax of OpenOCD 0.12.0 and uhubctl 2.5.0;
-- both installers, run on Ubuntu 24.04 with systemd and udev stubbed;
-- the reference firmware: it builds for both boards with Contiki-NG v5.2 and GCC 10.3.1, and rebuilding
-  reproduces `firmware/prebuilt/` bit for bit.
-
-Needs the physical testbed (hardware self-test and acceptance run in the guide):
-
-- JTAG flashing, verification and reset through the XDS110, including five parallel OpenOCD sessions per Pi;
-- halt and reset-hold behaviour;
-- VBUS switching on the chosen hub model;
-- the gateway installer on a Raspberry Pi 5;
-- TSCH interoperability between CC2650 and CC2652 nodes.
-
-## License
-
-BSD 3-Clause, see [`LICENSE`](LICENSE). Contiki-NG is distributed under the same license.
