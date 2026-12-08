@@ -291,6 +291,7 @@
         await C.api("POST", "/api/deployments", { assignments: as, verify: true, reset: true, erase_all: false }); st.feed.unshift(`${hhmmss()}  flashing ${[...st.sel].join(", ")}…`); st.sel.clear(); W.deploy($("#main"), true); }
       catch (err) { for (const id of Object.keys(as)) st.pending.delete(+id); C.toast(err.message, "err", 10000); W.deploy($("#main"), true); }
     } else if (a === "reset-topo") { if (confirm("Clear the topology view and start a new one? Nodes keep their firmware.")) { st.topo.clear(); st.m.clear(); st.feed = []; save(); paintTopo(true); } }
+    } else if (a === "clear-firmware") { if (confirm("Clear firmware from ALL nodes and reset to 'connected'? This cannot be undone.")) { C.api("POST", "/api/nodes/clear-firmware", {}).then(() => { C.toast("Firmware cleared from all nodes"); st.topo.clear(); st.m.clear(); st.feed = []; save(); W.deploy($("#main"), true); paintTopo(true); }).catch(e => C.toast(e.message, "err", 10000)); }
     else if (a === "tsel") { st.pick = nid(el.dataset.n); paintTopo(); }
     else if (a === "lchip") { const id = +el.dataset.n; if (st.logSel.has(id)) st.logSel.delete(id); else st.logSel.add(id); el.classList.toggle("on"); st.dirty = true; paintLogs(true); }
     else if (a === "lall") { st.logSel = new Set(C.S.logNodes); W.logs($("#main"), true); }
@@ -303,7 +304,7 @@
   // ------------------------------------------------------------ TOPOLOGY page
   W.topology = async (main) => {
     await C.loadNodes();
-    main.innerHTML = `<div class="page-head"><h1>Topology</h1><span class="wl-live" id="wl-live">live · 1 s</span><span class="grow"></span><button data-wl="reset-topo">New topology</button></div>
+    main.innerHTML = `<div class="page-head"><h1>Topology</h1><span class="wl-live" id="wl-live">live · 1 s</span><span class="grow"></span><button data-wl="clear-firmware">Clear Firmware</button><button data-wl="reset-topo">New topology</button></div>
       <div class="wl-kpis" id="wl-kpis"></div>
       <div class="wl-topo"><div class="wl-canvas" id="wl-canvas"></div><div class="wl-card" style="overflow:auto"><h2>Per-node metrics</h2><div class="sub">Calculated automatically from node logs. PDR = packets received at the Border Router ÷ packets sent (sequence numbers). RDC = radio on-time ÷ total time. *Delay = time above that node\'s fastest packet; sender and root clocks differ, so it shows delay variation.</div><div id="wl-tbl"></div><h2 style="margin-top:14px">Network events</h2><div class="wl-feed" id="wl-ev" style="max-height:140px"></div></div></div>`;
     paintTopo(true);

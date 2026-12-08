@@ -1228,3 +1228,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                                 headers={"Cache-Control": "no-cache"})
 
     return app
+
+    @app.post("/api/nodes/clear-firmware", tags=["nodes"])
+    async def clear_all_firmware(user: dict = Depends(user_dep)):
+        """Clear firmware from all nodes and reset status to connected."""
+        # Check if user is admin
+        if user["role"] != "admin":
+            raise HTTPException(403, "Only admins can clear all firmware")
+        
+        # Clear firmware_id from all nodes
+        S.db.x("UPDATE nodes SET firmware_id = NULL")
+        
+        # Reset node status info in the hub
+        for node_id in range(1, 1000):  # Clear any node data
+            if hasattr(S.hub, 'nodes') and node_id in S.hub.nodes:
+                S.hub.nodes[node_id]['status'] = 'connected'
+        
+        return {"message": "Firmware cleared from all nodes"}
