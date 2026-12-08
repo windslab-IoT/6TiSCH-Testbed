@@ -687,6 +687,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         for g in S.db.q("SELECT id, name, location, created_at, last_seen, info_json FROM gateways "
                         "ORDER BY id"):
             g["online"] = S.hub.online(g["id"])
+            g["status"] = "online" if g["online"] else "offline"
             g["info"] = json.loads(g.pop("info_json") or "{}")
             g["probes"] = len(S.hub.probes.get(g["id"], []))
             g["nodes"] = S.db.one("SELECT COUNT(*) AS c FROM nodes WHERE gateway_id=?", g["id"])["c"]
