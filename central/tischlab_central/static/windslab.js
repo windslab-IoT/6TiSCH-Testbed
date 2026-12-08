@@ -199,9 +199,13 @@
       if (st.topo.has(id) && st.topo.get(id).v === "net" && !n.mine) continue;
       if (n.mine && st.topo.has(id) && st.topo.get(id).v === "net") st.topo.get(id).v = "own";
       if (st.topo.has(id)) {
-        if (active) bad.delete(id);
+        if (active) { bad.delete(id); st.topo.get(id).offline = false; }
         else { const k = (bad.get(id) || 0) + 1; bad.set(id, k);
-          if (k >= 2) { const why = !n.mine ? "released" : s === "off" ? "powered off" : s === "erased" ? "erased" : "unreachable"; removeMember(id, why); } }
+          if (k >= 2) {
+            if (!n.mine) removeMember(id, "released");
+            else { st.topo.get(id).offline = true; st.topoDirty = true; save(); const why = s === "off" ? "powered off" : s === "erased" ? "erased" : "unreachable"; st.feed.unshift(`${hhmmss()}  node ${lab(id)} ${why}`); }
+          }
+        }
       }
     }
     for (const id of [...st.topo.keys()]) if (typeof id === "number" && !C.S.nodes.has(id)) removeMember(id, "removed");
@@ -343,8 +347,8 @@
     const br = r != null ? ids.filter((i) => i !== r).reduce((s, i) => s + (st.m.get(i)?.got.size || 0), 0) : 0;
     if (r != null) $("#wl-kpis").lastChild.innerHTML = `<b>${br}</b><span>Packets at BR</span>`;
     if (st.topoDirty || force) { drawCanvas($("#wl-canvas")); st.topoDirty = false; }
-    $("#wl-tbl").innerHTML = ids.length ? `<table class="wl-tbl"><thead><tr><th>Node</th><th>Parent</th><th>Hops</th><th>PDR</th><th title="Delay above this node's fastest packet (sender and root clocks differ)">Delay ms*</th><th>Δparent</th><th>RDC</th></tr></thead><tbody>${ids.map((id) => { const m = st.m.get(id) || M(id), isR = id === r;
-      return `<tr class="${st.pick === id ? "sel" : ""}" data-wl="tsel" data-n="${id}" style="cursor:pointer"><td><b>${lab(id)}</b> ${isR ? `<span class="wl-pill r">BR</span>` : par(id) == null ? `<span class="wl-pill s">joining</span>` : `<span class="wl-pill">joined</span>`}</td>
+    $("#wl-tbl").innerHTML = ids.length ? `<table class="wl-tbl"><thead><tr><th>Node</th><th>Parent</th><th>Hops</th><th>PDR</th><th title="Delay above this node's fastest packet (sender and root clocks differ)">Delay ms*</th><th>Δparent</th><th>RDC</th></tr></thead><tbody>${ids.map((id) => { const m = st.m.get(id) || M(id), isR = id === r, topoEnt = st.topo.get(id), offline = topoEnt?.offline;
+      return `<tr class="${st.pick === id ? "sel" : ""} ${offline ? "offline" : ""}" data-wl="tsel" data-n="${id}" style="cursor:pointer"><td><b>${lab(id)}</b> ${isR ? `<span class="wl-pill r">BR</span>` : offline ? `<span class="wl-pill o">offline</span>` : par(id) == null ? `<span class="wl-pill s">joining</span>` : `<span class="wl-pill">joined</span>`}</td>
       <td>${isR ? "–" : lab(par(id) ?? "–")}</td><td>${isR ? 0 : hopsOf(id) ?? "–"}</td><td>${isR ? "–" : f1(pdr(id), "%")}</td><td>${isR ? "–" : f1(avg(m.lat))}</td><td>${isR ? "–" : changesOf(m)}</td><td>${f1(m.rdc, "%")}</td></tr>`; }).join("")}</tbody></table>` : `<span class="muted">Waiting for the first node.</span>`;
     $("#wl-ev").innerHTML = st.feed.map(esc).join("<br>");
   }
@@ -361,8 +365,8 @@
       const ra = pid === r ? 30 : 23, my = (a[1] + b[1]) / 2;
       svg += `<path class="wl-edge" fill="none" d="M${a[0]},${a[1] + ra} C${a[0]},${my} ${b[0]},${my} ${b[0]},${b[1] - 23}"/>`;
     }
-    for (const id of ids) { const [x, y] = L.pos.get(id) || [0, 0], isR = id === r, m = st.m.get(id), s = isR ? "BR" : par(id) != null ? `rank ${m.rank}` : "joining…";
-      svg += `<g class="wl-node ${isR ? "root" : par(id) == null ? "search" : ""} ${st.pick === id ? "sel" : ""}" data-wl="tsel" data-n="${id}" style="transform-origin:${x}px ${y}px"><circle class="b" cx="${x}" cy="${y}" r="${isR ? 30 : 23}"/><text x="${x}" y="${y + 5}">${lab(id)}</text><text class="s" x="${x}" y="${y + (isR ? 46 : 38)}">${s}</text></g>`; }
+    for (const id of ids) { const [x, y] = L.pos.get(id) || [0, 0], isR = id === r, m = st.m.get(id), topoEnt = st.topo.get(id), offline = topoEnt?.offline, s = isR ? "BR" : offline ? "offline" : par(id) != null ? `rank ${m.rank}` : "joining…";
+      svg += `<g class="wl-node ${isR ? "root" : offline ? "offline" : par(id) == null ? "search" : ""} ${st.pick === id ? "sel" : ""}" data-wl="tsel" data-n="${id}" style="transform-origin:${x}px ${y}px"><circle class="b" cx="${x}" cy="${y}" r="${isR ? 30 : 23}"/><text x="${x}" y="${y + 5}">${lab(id)}</text><text class="s" x="${x}" y="${y + (isR ? 46 : 38)}">${s}</text></g>`; }
     const now = Date.now(); st.pkts = st.pkts.filter((p) => now - p.t < 1100);
     for (const p of st.pkts) { const ch = chain(p.id); if (!ch || ch.length < 2) continue; const pts = (p.up ? ch : [ch[0], ch[1]]).map((i) => L.pos.get(i)).filter(Boolean); if (pts.length < 2) continue;
       svg += `<circle class="wl-pkt ${p.up ? "" : "up"}" r="5"><animateMotion dur="${0.35 * (pts.length - 1) + 0.2}s" fill="freeze" path="M${pts.map((q) => q.join(",")).join(" L")}"/></circle>`; }

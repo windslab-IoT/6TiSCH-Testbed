@@ -68,15 +68,15 @@ button,.btn,input,select{border-radius:var(--r-ctl)}
 @keyframes wldash{to{stroke-dashoffset:-20}}
 .wl-node{cursor:pointer;animation:wlpop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes wlpop{from{transform:scale(0);opacity:0}}
 .wl-node circle.b{fill:#fff;stroke:var(--brand);stroke-width:3}.wl-node.root circle.b{fill:url(#wlg);stroke:none}
-.wl-node.search circle.b{stroke:var(--amber)}.wl-node.dead circle.b{stroke:var(--red);opacity:.6}
+.wl-node.search circle.b{stroke:var(--amber)}.wl-node.dead circle.b{stroke:var(--red);opacity:.6}.wl-node.offline circle.b{stroke:var(--ink-3);opacity:.5}
 .wl-node text{font-weight:700;text-anchor:middle;fill:var(--ink);font-size:14px;pointer-events:none}.wl-node.root text{fill:#fff}
 .wl-node text.s{font-size:10px;font-weight:500;fill:var(--ink-3)}
 .wl-node.sel circle.b{stroke-width:5}
 .wl-pkt{fill:var(--magenta)}.wl-pkt.up{fill:var(--blue)}
 .wl-tbl{width:100%;border-collapse:collapse;font-size:12.5px}.wl-tbl th{font-size:10.5px;text-transform:uppercase;color:var(--ink-3);text-align:right;padding:6px 6px;letter-spacing:.04em}
 .wl-tbl td{padding:7px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
-.wl-tbl th:first-child,.wl-tbl td:first-child{text-align:left}.wl-tbl tr.sel td{background:var(--brand-tint)}
-.wl-pill{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#E9F9F1;color:var(--green)}.wl-pill.s{background:#FFF3DC;color:var(--amber)}.wl-pill.r{background:var(--grad);color:#fff}
+.wl-tbl th:first-child,.wl-tbl td:first-child{text-align:left}.wl-tbl tr.sel td{background:var(--brand-tint)}.wl-tbl tr.offline td{opacity:.6;color:var(--ink-3)}
+.wl-pill{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#E9F9F1;color:var(--green)}.wl-pill.s{background:#FFF3DC;color:var(--amber)}.wl-pill.r{background:var(--grad);color:#fff}.wl-pill.o{background:#F3F3F3;color:var(--ink-3)}
 /* ---- Logs ---- */
 .wl-log{background:#17102B;color:#E8E1FA;border-radius:16px;font:12.5px/1.55 var(--mono);height:62vh;overflow:auto;padding:12px 14px}
 .wl-log div{white-space:pre-wrap;word-break:break-all}.wl-log .t{color:#8C82B5}.wl-log .n{font-weight:700}
