@@ -52,7 +52,8 @@ CREATE TABLE IF NOT EXISTS nodes (
     hub_port INTEGER,
     current_fw_id INTEGER,
     current_fw_sha TEXT DEFAULT '',
-    fw_flashed_at REAL
+    fw_flashed_at REAL,
+    status TEXT DEFAULT 'offline'
 );
 CREATE TABLE IF NOT EXISTS firmware (
     id INTEGER PRIMARY KEY,
@@ -139,6 +140,14 @@ class DB:
         self.conn.execute("PRAGMA foreign_keys=ON")
         self.conn.execute("PRAGMA busy_timeout=5000")
         self.conn.executescript(SCHEMA)
+        self._migrate()
+
+    def _migrate(self) -> None:
+        with self.lock:
+            cursor = self.conn.execute("PRAGMA table_info(nodes)")
+            columns = {row[1] for row in cursor.fetchall()}
+            if "status" not in columns:
+                self.conn.execute("ALTER TABLE nodes ADD COLUMN status TEXT DEFAULT 'offline'")
 
     def q(self, sql: str, *args: Any) -> list[dict]:
         with self.lock:

@@ -751,6 +751,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def node_view(r: dict, owners: dict, names: dict, user: dict) -> dict:
         o = owners.get(r["id"])
         r["live"] = S.hub.node_live(r["id"], r["gateway_id"])
+        r["status"] = "online" if r["live"].get("present") else "offline"
         r["reserved_by"] = names.get(o["user_id"]) if o else None
         r["reservation_id"] = o["id"] if o else None
         r["mine"] = bool(o and o["user_id"] == user["id"])
