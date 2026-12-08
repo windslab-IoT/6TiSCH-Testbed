@@ -1,4 +1,4 @@
-# TiSCHLab
+# WiNDS LAB
 
 TiSCHLab turns a lab bench of TI LaunchPads into a remotely operated 6TiSCH testbed, following the
 architecture of [FIT IoT-LAB](https://www.iot-lab.info/): one Ubuntu PC is the central node, eight
