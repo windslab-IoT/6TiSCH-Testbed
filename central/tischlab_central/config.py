@@ -30,7 +30,7 @@ class Settings:
     port: int = 8443
     tls_cert: str = ""
     tls_key: str = ""
-    data_dir: str = "/var/lib/tischlab"
+    data_dir: str = field(default_factory=lambda: os.environ.get("TISCHLAB_DATA_DIR", "/var/lib/tischlab" if os.path.exists("/var/lib") else "/tmp/tischlab"))
     static_dir: str = field(default_factory=lambda: os.path.join(os.path.dirname(__file__), "static"))
     session_hours: float = 12.0
     # Lab code that lets people create their own (researcher) account; empty = self-registration off
