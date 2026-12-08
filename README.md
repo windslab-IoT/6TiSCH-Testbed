@@ -2,77 +2,49 @@
 
 ## Website : <https://tischlab-central.onrender.com/deploy>
 
-TiSCHLab turns a lab bench of TI LaunchPads into a remotely operated 6TiSCH testbed, following the
-architecture of [FIT IoT-LAB](https://www.iot-lab.info/): one Ubuntu PC is the central node, eight
-Raspberry Pi 5 boards are gateways, and each gateway drives five CC2650 or CC2652 LaunchPads through a
-powered USB hub with per-port power switching.
+Remote testbed management for TI LaunchPads over 6TiSCH networks. Reserve nodes, flash firmware, monitor serial output, and run scheduled experiments via web UI, REST API, or CLI.
 
-## Repository layout
+![Node wall: 40 LaunchPads as a gateway × hub-port grid with live state, owner and firmware](https://raw.githubusercontent.com/windslab-IoT/6TiSCH-Testbed/main/docs/img/node-wall.png)
 
-| Path | Contents |
-| --- | --- |
-| `central/` | Central server (FastAPI + SQLite): web UI, REST API, users and tokens, reservations, experiment scheduler, log store, bundles |
-| `gateway/` | Gateway agent for the Raspberry Pi: XDS110 discovery, OpenOCD, uhubctl, serial capture; hardware self-test |
-| `firmware/` | Reference 6TiSCH application `tb-6tisch-collect`, build script, prebuilt images ([`firmware/README.md`](firmware/README.md)) |
-| `deploy/` | Installers, systemd units, udev rules, network setup, XDS110 provisioning |
-| `cli/tbctl.py` | Command-line client (Python standard library only) |
-| `analysis/analyze.py` | PDR, latency, join and recovery times, radio duty cycle from a bundle |
-| `examples/` | Example experiment specification |
-| `sim/` | Hardware emulator (virtual sysfs, pseudo-terminals, mock OpenOCD and uhubctl) and a one-command demo lab |
-| `tests/` | 12 end-to-end and 14 unit tests |
-| `docs/` | Full guide and diagrams |
+## Quick Start
 
-## Try it without hardware
-
-The demo lab runs the real central server and eight real gateway agents on one Linux computer, against
-40 emulated LaunchPads.
-
+**Try without hardware:**
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r central/requirements.txt -r gateway/requirements.txt
 python3 sim/demo_lab.py --port 8080
 ```
+Open http://127.0.0.1:8080 | Login: `admin` / `admin-demo-pw`
 
-Open <http://127.0.0.1:8080> and sign in as `admin` / `admin-demo-pw`. Upload the images from
-`firmware/prebuilt/`, create a researcher account under Administration, and try the node wall, live logs
-and experiments.
-
-## Run the tests
-
+**Run tests:**
 ```bash
-pip install pytest
-python3 -m pytest tests/
+pip install pytest && python3 -m pytest tests/
 ```
 
-All 26 tests pass on Python 3.10, 3.11 and 3.13 in about a minute. The end-to-end tests start the
-central server with TLS, eight gateway agents and 40 emulated LaunchPads, then exercise every function:
-flashing with injected failures, access control, power and reset control, live logs, a failure-injection
-experiment, bundle checksums, analysis and gateway reconnection.
+**Deploy on hardware:**
+See [`docs/GUIDE.md`](docs/GUIDE.md) for installation on Ubuntu + Raspberry Pi.
 
-## Install on the testbed
+## Features
 
-The guide has the full procedure. In short:
+- Reserve nodes in shared calendar
+- Upload & flash Contiki-NG images (ELF, HEX, BIN)
+- Monitor live serial output & send shell commands
+- Parallel flashing with per-node firmware variants
+- Schedule experiments with failure injection
+- Archive experiment data with logs & manifests
 
-1. **Central node** (Ubuntu 22.04 or 24.04, with a second network interface facing the testbed switch):
+## Directory Layout
 
-   ```bash
-   sudo deploy/central/install_central.sh --testbed-if <interface> --campus-name <host name> --dhcp --nat
-   ```
+| Path | Purpose |
+|------|---------|
+| `central/` | FastAPI server, web UI, REST API |
+| `gateway/` | Raspberry Pi agent (OpenOCD, serial capture) |
+| `firmware/` | Reference 6TiSCH app & prebuilt images |
+| `cli/` | Command-line client |
+| `sim/` | Hardware emulator for testing |
+| `tests/` | 26 end-to-end & unit tests |
+| `docs/` | Design, installation, troubleshooting |
 
-   Then open `https://<host name>:8443/` and sign in as `admin` with the password in
-   `/var/lib/tischlab/initial-admin-password.txt`.
-2. **Gateways**: image eight microSD cards with Raspberry Pi OS Lite 64-bit (Bookworm), hostnames
-   `gateway01` to `gateway08`, user `pi`, SSH key login. From the central node:
+## License
 
-   ```bash
-   deploy/gateway/deploy_all.sh --count 8 --user pi --host-pattern 'gateway%02d.local'
-   ```
-
-3. **LaunchPads**: update each XDS110's firmware and make the probe serials unique
-   (`deploy/provisioning/xds110_update.sh`). Plug node N into gateway ⌈N/5⌉, hub port ((N − 1) mod 5) + 1,
-   and assign it under Administration → Unassigned probes.
-4. **Acceptance**: run the hardware self-test on every gateway, then the one-hour testbed acceptance run
-   (guide, Testing procedures).
-
-Extra equipment: eight powered USB hubs with per-port power switching, one 5-port gigabit switch and one
-USB gigabit Ethernet adapter (guide, Hardware design).
+BSD 3-Clause. See [`LICENSE`](LICENSE).
