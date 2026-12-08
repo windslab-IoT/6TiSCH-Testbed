@@ -5,24 +5,6 @@ architecture of [FIT IoT-LAB](https://www.iot-lab.info/): one Ubuntu PC is the c
 Raspberry Pi 5 boards are gateways, and each gateway drives five CC2650 or CC2652 LaunchPads through a
 powered USB hub with per-port power switching.
 
-![Node wall: 40 LaunchPads as a gateway × hub-port grid with live state, owner and firmware](docs/img/node-wall.png)
-
-Researchers work from a web UI, a REST API or the `tbctl` command-line client. They can:
-
-- reserve nodes in a shared calendar;
-- upload Contiki-NG images (ELF, Intel HEX or BIN). Images that would lock the debug port or target the
-  wrong chip are rejected;
-- flash all nodes or a selection in parallel, with a different image per node or board type and
-  read-back verification (on by default);
-- verify, erase, reset, halt and resume nodes, hold a node in reset, switch its USB power and read its EUI-64;
-- watch every node's serial output live and send lines to the Contiki-NG shell;
-- schedule experiments that flash, start all nodes at one synchronised t0, inject failures at planned
-  or seeded random times, stop and archive. The archive is a checksummed bundle holding the manifest,
-  event log, serial logs and the exact firmware images.
-
-**Documentation:** [`docs/GUIDE.md`](docs/GUIDE.md) covers the design, bill of materials, installation,
-usage, Contiki-NG integration, testing, verification status and troubleshooting.
-
 ## Repository layout
 
 | Path | Contents |
