@@ -10,3 +10,5 @@ services:
         value: "1"
       - key: PORT
         value: "8080"
+      - key: TISCHLAB_REGISTRATION_OPEN
+        value: "true"
