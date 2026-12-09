@@ -42,7 +42,7 @@ SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
 
 
-DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$")
 
 
 def log_retention_days() -> int:
@@ -56,7 +56,7 @@ def log_retention_days() -> int:
 
 class ArchivingLogStore(LogStore):
     """LogStore that also keeps EVERY serial line of EVERY node on disk, always, whether or not the node is reserved,
-    a page is open, or the node is later powered off:  <data_dir>/log-archive/node-NNN/YYYY-MM-DD.log
+    a page is open, or the node is later powered off:  <data_dir>/log-archive/node-NNN/YYYY-MM-DD HH:MM.log (5-minute intervals)
     Line format (same as the per-experiment logs):  <unix time>\t<text>"""
 
     def __init__(self, ring_size: int, bus: EventBus, root: str):
@@ -67,7 +67,9 @@ class ArchivingLogStore(LogStore):
 
     @staticmethod
     def day_of(ts: float) -> str:
-        return time.strftime("%Y-%m-%d", time.localtime(ts))
+        t = time.localtime(ts)
+        interval = int(ts) // 300 * 300  # Round down to 5-minute interval
+        return time.strftime("%Y-%m-%d %H:%M", time.localtime(interval))
 
     def path(self, node: int, day: str) -> str:
         return os.path.join(self.root, f"node-{node:03d}", f"{day}.log")
@@ -646,7 +648,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 day = fn[:-4]
                 if fn.endswith(".log") and DAY_RE.match(day):
                     if win is not None:
-                        lo = time.mktime(time.strptime(day, "%Y-%m-%d")); hi = lo + 86400
+                        lo = time.mktime(time.strptime(day, "%Y-%m-%d %H:%M")); hi = lo + 300
                         if not any(a < hi and b >= lo for a, b in win):
                             continue
                     days.append({"day": day, "size": os.path.getsize(os.path.join(root, d, fn))})
