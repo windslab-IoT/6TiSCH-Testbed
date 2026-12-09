@@ -97,6 +97,7 @@ def load_settings(path: str | None = None) -> Settings:
     s.host = os.environ.get("TISCHLAB_HOST", s.host)
     s.admin_password = os.environ.get("TISCHLAB_ADMIN_PASSWORD", "")
     s.registration_code = os.environ.get("TISCHLAB_REGISTRATION_CODE", s.registration_code).strip()
+    s.registration_open = os.environ.get("TISCHLAB_REGISTRATION_OPEN", "").lower() in ("1", "true", "yes", "on") or s.registration_open
     if not s.tls_cert:
         # Without TLS the session cookie cannot carry the Secure flag
         s.cookie_secure = False
